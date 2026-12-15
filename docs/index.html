@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>PRC Board-Exam Mock &amp; Readiness Platform · Open MSME</title>
+<meta name="description" content="A free, local tool for PRC licensure review centres: score mock papers under the centre's own rule profile — weighted subject averages and no-grade-below disqualifiers — with per-subject diagnostics and a transparent readiness index that is not a pass probability.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PRC Mock &amp; Readiness <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education · review centres · Philippines</p>
+    <h1>Mock-exam scoring and readiness for PRC review centres</h1>
+    <p class="lede">A generic quiz app gives a percentage. A licensure examination is not passed on a percentage: it is passed on a <strong>weighted general average across subjects</strong> and, in several professions, on <strong>no rating falling below a floor</strong>. A candidate can be comfortably above the average and still be disqualified by one subject. This tool scores mock papers under the rule the board actually applies, shows the arithmetic that produced each verdict, and points at the subject costing the most marks.</p>
+    <div class="who">
+      <span class="pill">PRC licensure review centres</span>
+      <span class="pill reg">Your rule profile per profession, with its source</span>
+      <span class="pill">One jar, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <div class="note">
+      <p><strong>Read this first: there is no pass probability in this tool.</strong> The catalog entry this tool was built from asked for a "calibrated pass-probability". That word cannot be honoured honestly here, so it has not been. Calibration means a number checked against real outcomes, and this tool ships with no outcomes to check against — not one PRC result. Any percentage it printed would be arithmetic wearing the costume of a statistic, and a candidate might change what they revise, or whether they sit at all, because of it. What the tool gives instead is a <strong>readiness index</strong>: plain arithmetic on the mock ratings you entered, printed with its entire formula, labelled as not calibrated. <a href="#calibration">What a real calibration would take</a> is set out below.</p>
+    </div>
+
+    <h2>What it does</h2>
+    <p>You hold one <strong>rule profile</strong> per profession: the general average a candidate must reach, the rating no subject may fall below, the subjects and their weights, and the rounding used in the comparison. Every one of those numbers carries the issuance it was taken from, and a profile stays a draft until a person at the centre has confirmed each figure against that issuance.</p>
+
+    <p><strong>It scores a paper the way a board does.</strong> Rating × weight for every subject, summed to a weighted general average in exact decimal arithmetic, compared with the pass mark; then every subject checked against the floor. A paper that clears the average and fails the floor fails, and the verdict says which subject and by how much.</p>
+
+    <p><strong>It diagnoses per subject.</strong> Each line shows the rating, the weight, the points it contributed to the general average, and the <em>points lost</em> — (pass mark − rating) × weight ÷ 100. The largest number in that column is where revision time is worth most, which a flat percentage cannot tell you.</p>
+
+    <p><strong>It refuses rather than guesses.</strong> A profession with no rule profile loaded, a profile missing its weights, a subject with no rating entered, weights that do not add to 100 — each comes back as <em>cannot be scored</em>, naming what is missing. None of them ever reads as a pass.</p>
+
+    <p><strong>It delivers timed papers from your own question bank.</strong> The paper is drawn subject by subject, closes on the server's clock rather than the browser's, refuses an answer after the limit, and counts an unanswered question as wrong. The bank is yours: this tool ships no board questions.</p>
+
+    <p><strong>It records what really happened.</strong> When the PRC result comes, you record it against the sitting. The tool then shows plain counts — mock verdict against real result — and keeps saying how little they mean until there are enough of them.</p>
+
+    <h2>Who it's for</h2>
+    <p>PRC licensure review centres preparing candidates for nursing, engineering, accountancy, teaching, criminology and other regulated professions in the Philippines: typically one or two staff with a spreadsheet of mock scores and no way to tell a candidate what the board would actually have done with them.</p>
+
+    <h2>The rules it implements</h2>
+    <p>Two rules, both taken from the profile <em>you</em> fill in, and both printed with every verdict:</p>
+    <div class="tablewrap">
+    <table class="breakdown">
+      <tr><td><strong>Rule</strong></td><td><strong>How it is applied</strong></td><td><strong>Where the number comes from</strong></td></tr>
+      <tr><td>Weighted general average</td><td>Σ (rating × weight) ÷ 100 over every subject of the profile, to 4 decimal places, half-up. Weights must add to 100%.</td><td>The profile's subject weights and their sources — which you enter.</td></tr>
+      <tr><td>No grade below</td><td>Any subject rated below the floor disqualifies the paper, whatever the average. The verdict names the subject.</td><td>The profile's floor and its source.</td></tr>
+      <tr><td>Rounding before the comparison</td><td>The average is rounded to the profile's number of places, half-up, before it is compared with the pass mark. The default is <em>no rounding</em>, the strictest reading, and both figures are shown.</td><td><strong>A parameter of this tool, not a PRC rule.</strong> No issuance this tool can cite states PRC's rounding practice, so it is left to you and shown as unverified until you can cite one.</td></tr>
+    </table>
+    </div>
+
+    <h3>What this tool ships, and what it refuses to ship</h3>
+    <p>The rule profile file arrives with five professions named and <strong>almost nothing filled in</strong>. That is deliberate. An authoritative-looking wrong weight is far worse than an empty field somebody has to fill: a review centre would score a year of mocks against it and tell candidates they were ready.</p>
+    <div class="tablewrap">
+    <table class="breakdown">
+      <tr><td><strong>Profile</strong></td><td><strong>Seeded</strong></td><td><strong>Attributed to</strong></td></tr>
+      <tr><td>nursing</td><td>General average 75%, no rating below 60%</td><td><strong>Republic Act No. 9173</strong>, the Philippine Nursing Act of 2002 — transcribed from that Act; confirm against the published text and any later amendment</td></tr>
+      <tr><td>criminology</td><td>General average 75%, no grade below 60%</td><td><strong>Republic Act No. 11131</strong>, the Philippine Criminology Profession Act of 2018 — transcribed from that Act; confirm against the published text</td></tr>
+      <tr><td>cpa · let · civil-engineering</td><td>Nothing: the profession's name only</td><td>No citable source held by this tool. Enter the pass mark, the floor and the weights from the board's own issuance.</td></tr>
+      <tr><td><strong>Subject weights — every profession</strong></td><td><strong>Nothing, anywhere</strong></td><td>Take each weight from the board's own issuance for the profession, or from your candidates' PRC rating slips, and name that source beside it. A build test fails if any weighting is ever seeded.</td></tr>
+    </table>
+    </div>
+    <p>Nothing shipped is pre-confirmed, and no shipped profile can score a paper: each is reported as incomplete until the centre completes it. PRC resolution numbers, passing percentages beyond the two Republic Acts above, and examination dates are not stated anywhere in this tool, because it cannot attribute them.</p>
+
+    <h3>The question bank</h3>
+    <p>This tool ships <strong>no board questions</strong> and never will. A board-format bank has to be the review centre's own content; a plausible-looking invented PRC question is worse than no question at all, because a candidate would revise from it. You import your own file and the tool reports how many items it loaded per subject and lists every item it refused, with the reason. The one example file shipped contains two questions about the file format itself, so nobody can mistake it for exam content.</p>
+
+    <h2>Worked example</h2>
+    <p>A nursing candidate's mock, under a profile the centre has completed with two subjects weighted 60/40 and confirmed against its sources.</p>
+    <pre>Nursing Practice I    rating 95    weight 60%   →  57.00 points,   0.00 lost
+Nursing Practice II   rating 59    weight 40%   →  23.60 points,   6.40 lost
+
+Weighted general average  80.6000  (compared unrounded)
+
+WOULD NOT PASS
+  Weighted general average 80.6% reaches the pass mark of 75%, but subject
+  NP2 is below the floor of 60%, which disqualifies the paper.
+
+  Rule 1  General average of at least 75% — Republic Act No. 9173 ...
+  Rule 2  No subject rated below 60% — Republic Act No. 9173 ...
+  Rule 3  The weighted average is compared with the pass mark unrounded.
+          — NO ISSUANCE NAMED unless you supply one
+
+Readiness index 99.6 — not a pass probability
+  index = min(100, 80.6000 / 75 x 100) = 100.0, minus floor shortfall 0.4
+        = 99.6. Not a probability, not calibrated against PRC outcomes.</pre>
+    <p>A quiz app would have reported 80.6% and a green tick. The board would have failed this paper on one subject, and the readiness index says the same thing in the other direction: nearly everything is in place, and one subject is six marks from safe.</p>
+
+    <h2 id="calibration">Why there is no pass probability, and what one would take</h2>
+    <p>A probability is only meaningful if it has been checked against what actually happened. "70% likely to pass" has to mean that of the candidates told 70%, roughly seventy in a hundred passed. Nothing in this tool has ever been checked against a PRC result, so no percentage it could print would carry that meaning — it would be the readiness arithmetic with a statistical costume on.</p>
+    <p>A real calibration, which only your centre can build, would need:</p>
+    <ul>
+      <li><strong>Paired data</strong>: for each candidate, the mock result and the real PRC outcome that followed it — the tool records both, which is the point of the outcome field.</li>
+      <li><strong>Enough pairs</strong>, from the same mock form and the same rule profile. A handful tells you nothing; the tool says so on screen below thirty and does not stop saying it above thirty.</li>
+      <li><strong>A model fitted on part of the data and checked against the rest</strong> — held-out candidates, a reliability curve, a Brier score — not a formula fitted to everything and admired.</li>
+      <li><strong>Re-fitting</strong> whenever the mock form changes, the board changes its rules, or the examination itself changes. A calibration is a perishable thing.</li>
+    </ul>
+    <p>Until that exists, the tool shows counts: how many candidates its mock said would pass and then passed, and the three other cells. That is the honest version of the same question, and it is the raw material a calibration would be built from.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/prc-board-exam-mock-pass-probability
+cd prc-board-exam-mock-pass-probability
+mvn -q package
+java -jar target/prc-board-exam-mock-pass-probability.jar
+
+# choose a port, a data file, a rule file and your question bank
+java -jar target/prc-board-exam-mock-pass-probability.jar \
+  -addr 127.0.0.1:8276 -data ~/review-centre.json \
+  -rules ~/prc-rule-profiles.json -bank ~/our-question-bank.json
+
+# run the tests
+mvn -q test</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>. On first run the rule profile file is written for you to edit.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>Candidate names, their mock ratings and their recorded PRC outcomes are <strong>personal data</strong>. They live in one JSON file on the machine the tool runs on, at the path given by <code>-data</code> and shown in the interface. Written atomically, with owner-only permissions (<code>rw-------</code>): <strong>only the operating-system user who runs the tool, and anyone with administrator access to that machine or to its backups, can read it.</strong> There is no account, no server, no sharing and no sync.</p>
+    <p>No candidate name or id appears in a log line or in the name of an exported file — a results export is <code>prc-mock-readiness-&lt;date&gt;.csv</code>, and the names are inside it where the person who downloaded it already has them. Deleting a candidate removes every sitting and open paper of theirs, so a request to be removed can be honoured. The tool makes <strong>no outbound network call of any kind</strong>: no telemetry, no update check, no third-party script or font.</p>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>This is a scoring and diagnostic aid for a review centre. It is <strong>not PRC</strong>, not affiliated with it, and not a guarantee of anything. It does not register anyone for an examination, does not publish or verify results, does not make any candidate eligible, certified or licensed, and does not predict an examination outcome.</p>
+      <p>The pass rules it applies are the ones <em>you</em> entered, from the issuances <em>you</em> named. PRC rules differ by profession and change; check yours against the current rules before you rely on a verdict, and re-confirm the profile when they change. It does not watch for changes and cannot tell you a rule is out of date.</p>
+      <p>It does not write questions, does not teach, does not schedule, does not bill, and does nothing with a candidate's ratings beyond the arithmetic shown on screen. It knows only what you typed in: a rating entered wrongly stays wrong.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

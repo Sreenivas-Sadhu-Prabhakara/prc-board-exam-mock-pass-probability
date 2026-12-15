@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "readme": [
+    "THE QUESTION BANK IS YOURS, NOT THIS TOOL'S. This tool ships no board questions and never will:",
+    "a board-format question bank has to be the review centre's own content, and a plausible-looking",
+    "invented PRC question is worse than no question at all, because a candidate would revise from it.",
+    "",
+    "HOW TO IMPORT. Copy this file, replace the items with your own, and start the tool with",
+    "  java -jar prc-board-exam-mock-pass-probability.jar -bank /path/to/your-bank.json",
+    "The interface shows how many items were loaded per subject and lists every item the import",
+    "refused, with the reason. Press \"Reload bank\" after you edit the file. The bank is read only:",
+    "the tool never writes to it.",
+    "",
+    "FIELDS. id: unique, your own reference. subject: must match a subject code in the rule profile,",
+    "or the item is never drawn. stem: the question. options: two or more, in order. answer: which",
+    "option is correct, counting from 0. source: where the item comes from — your own item writer,",
+    "your textbook reference, your reviewer. rationale: shown after submission, optional.",
+    "",
+    "The two items below are deliberately about this file format, not about any profession, so that",
+    "nobody can mistake the example for exam content."
+  ],
+  "items": [
+    {
+      "id": "EXAMPLE-1",
+      "subject": "EXAMPLE",
+      "stem": "In this file, which field says which option is the correct answer?",
+      "options": ["stem", "answer", "source", "rationale"],
+      "answer": 1,
+      "source": "This tool's own example file, not exam content.",
+      "rationale": "\"answer\" holds the index of the correct option, counting from 0."
+    },
+    {
+      "id": "EXAMPLE-2",
+      "subject": "EXAMPLE",
+      "stem": "What happens to an item whose subject code is not a subject of the rule profile?",
+      "options": ["It is drawn anyway", "It is never drawn into a paper", "It is scored as correct"],
+      "answer": 1,
+      "source": "This tool's own example file, not exam content.",
+      "rationale": "Papers are drawn subject by subject from the rule profile, so an item with an unknown subject code is loaded but never served."
+    }
+  ]
+}

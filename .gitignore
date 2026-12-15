@@ -1,0 +1,9 @@
+target/
+.tmp/
+*-data.json
+prc-rule-profiles.json
+prc-question-bank.json
+*.tmp
+.idea/
+*.iml
+.DS_Store

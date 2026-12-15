@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>PRC Board-Exam Mock &amp; Readiness Platform · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> PRC Mock &amp; Readiness <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where candidate data is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education · review centres · Philippines</p>
+    <h1>Board-exam mock scoring and readiness</h1>
+    <p class="lede">Score mock papers the way a licensure examination is actually passed: a weighted general average across subjects, and no rating below the floor. Every verdict shows the rule it came from and the arithmetic behind it.</p>
+    <div class="who">
+      <span class="pill">PRC licensure review centres</span>
+      <span class="pill reg">Your own rule profile per profession</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="note warnbox">
+    <p><strong>There is no pass probability in this tool.</strong> It has no PRC outcome data to calibrate one against, so it does not publish one. What it gives you is a <em>readiness index</em>: plain arithmetic on the mock ratings you entered, shown with its whole formula, and not validated against any real pass rate. A verdict stays a <strong>DRAFT</strong> until someone at the centre has confirmed every figure in the rule profile against the board's own issuance.</p>
+  </div>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <nav class="tabs" id="tabs">
+    <button class="btn ghost" type="button" data-tab="profiles">Rule profiles</button>
+    <button class="btn ghost" type="button" data-tab="candidates">Candidates</button>
+    <button class="btn ghost" type="button" data-tab="outcomes">Observed outcomes</button>
+  </nav>
+
+  <!-- ---------------- rule profiles ---------------- -->
+  <section class="panel tabpane" id="pane-profiles">
+    <h2>Rule profiles</h2>
+    <p class="hint">One profile per profession: the general average a candidate must reach, the rating no subject may fall below, and the subjects with their weights. Every number carries the issuance it came from. This is the only place in the tool where any of these numbers is written — the file is <span class="mono" id="rules-file"></span>, and you can edit it by hand instead.</p>
+    <div class="tablewrap"><table class="board" id="profiles"></table></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="new-profile">New profile</button>
+    </div>
+
+    <div id="profile-editor" class="card-ish" hidden>
+      <h3 id="pe-title"></h3>
+      <p class="hint" id="pe-notes"></p>
+      <ul class="findings" id="pe-problems"></ul>
+
+      <form id="pe-form">
+        <div class="grid2">
+          <div class="field"><label for="pe-id">Profile id <span class="hint">lowercase, no spaces; cannot be changed later</span></label><input type="text" id="pe-id" name="id" required></div>
+          <div class="field"><label for="pe-profession">Profession</label><input type="text" id="pe-profession" name="profession"></div>
+          <div class="field"><label for="pe-board">Regulatory board</label><input type="text" id="pe-board" name="board"></div>
+          <div class="field"><label for="pe-roundTo">Rounding before the comparison</label>
+            <select id="pe-roundTo" name="roundTo">
+              <option value="-1">No rounding (strictest)</option>
+              <option value="0">Whole percent</option>
+              <option value="1">1 decimal place</option>
+              <option value="2">2 decimal places</option>
+            </select></div>
+        </div>
+        <h4>The pass rule</h4>
+        <div class="grid2">
+          <div class="field"><label for="pe-pass">General average needed (%)</label><input type="text" inputmode="decimal" id="pe-pass" name="passMark"></div>
+          <div class="field"><label for="pe-pass-src">Issuance it came from</label><input type="text" id="pe-pass-src" name="passMarkSource" placeholder="e.g. Republic Act No. ..."></div>
+          <div class="field"><label for="pe-floor">No rating below (%) <span class="hint">leave empty if this profession has no such rule</span></label><input type="text" inputmode="decimal" id="pe-floor" name="floor"></div>
+          <div class="field"><label for="pe-floor-src">Issuance it came from</label><input type="text" id="pe-floor-src" name="floorSource"></div>
+          <div class="field"><label for="pe-round-src">Issuance for the rounding practice <span class="hint">leave empty if you cannot cite one</span></label><input type="text" id="pe-round-src" name="roundingSource"></div>
+          <div class="field"><label for="pe-note">Notes</label><input type="text" id="pe-note" name="notes"></div>
+        </div>
+
+        <h4>Subjects and weights</h4>
+        <p class="hint">Weights must add up to 100%. Nothing here is shipped with this tool: take each weight from the board's own issuance for the profession, or from your candidates' PRC rating slips, and name that source. <span id="pe-weight-total"></span></p>
+        <div class="tablewrap"><table class="board" id="pe-subjects"></table></div>
+        <div class="btnrow"><button class="btn ghost" type="button" id="pe-add-subject">Add a subject</button></div>
+
+        <div class="btnrow">
+          <button class="btn primary" type="submit">Save profile</button>
+          <button class="btn ghost danger" type="button" id="pe-delete">Delete profile</button>
+        </div>
+      </form>
+
+      <h4>Confirmation</h4>
+      <p class="hint" id="pe-confirm-state"></p>
+      <form id="pe-confirm" class="grid3">
+        <div class="field"><label for="pe-by">Confirmed by <span class="hint">the person who checked each figure against the issuance named</span></label><input type="text" id="pe-by"></div>
+        <div class="btnrow">
+          <button class="btn primary" type="submit">Confirm these figures</button>
+          <button class="btn ghost" type="button" id="pe-unconfirm">Withdraw confirmation</button>
+        </div>
+      </form>
+    </div>
+
+    <h3>Question bank</h3>
+    <p class="hint">This tool ships no board questions and never will: a board-format bank has to be the centre's own content. Point the tool at your own file with <span class="mono">-bank your-bank.json</span> and reload it here. Papers can still be scored from ratings typed in by hand.</p>
+    <div id="bank"></div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="reload-bank">Reload bank</button></div>
+  </section>
+
+  <!-- ---------------- candidates ---------------- -->
+  <section class="panel tabpane" id="pane-candidates" hidden>
+    <h2>Candidates</h2>
+    <p class="hint">Names and scores are personal data. They stay in the local data file shown in the header, are never sent anywhere, and never appear in an exported filename. Deleting a candidate removes every sitting and open paper of theirs.</p>
+    <div class="tablewrap"><table class="board" id="candidates"></table></div>
+    <form id="candidate-form" class="grid3">
+      <div class="field"><label for="c-name">Name</label><input type="text" id="c-name" required></div>
+      <div class="field"><label for="c-profile">Profession</label><select id="c-profile"></select></div>
+      <div class="field"><label for="c-notes">Notes <span class="hint">batch, review class</span></label><input type="text" id="c-notes"></div>
+      <div class="btnrow"><button class="btn primary" type="submit">Add candidate</button></div>
+    </form>
+
+    <div id="candidate-panel" hidden>
+      <h2 id="cand-title"></h2>
+      <div class="result-primary" id="cand-head"></div>
+      <ul class="findings" id="cand-problems"></ul>
+
+      <h3>Record a mock result</h3>
+      <p class="hint">Enter the rating for every subject of the profile. A subject left empty is not a zero: the paper comes back as <em>cannot be scored</em>.</p>
+      <form id="sitting-form">
+        <div class="grid3">
+          <div class="field"><label for="s-label">Which mock</label><input type="text" id="s-label" placeholder="Mock 1"></div>
+          <div class="field"><label for="s-date">Date it was sat</label><input type="date" id="s-date" required></div>
+        </div>
+        <div class="grid3" id="rating-fields"></div>
+        <div class="btnrow"><button class="btn primary" type="submit">Score this paper</button></div>
+      </form>
+
+      <h3>Deliver a timed paper</h3>
+      <p class="hint">Draws a paper from the question bank for every subject of the profile and closes it on this machine's clock when the time runs out. Unanswered questions are wrong, as on a board paper.</p>
+      <form id="paper-form" class="grid3">
+        <div class="field"><label for="p-minutes">Time limit (minutes)</label><input type="number" id="p-minutes" min="1" max="1440" value="60"></div>
+        <div class="btnrow"><button class="btn primary" type="submit">Start a paper</button></div>
+      </form>
+      <div id="paper"></div>
+
+      <h3>Sittings</h3>
+      <div class="btnrow"><a class="btn ghost" id="export-csv">Download this candidate's results (CSV)</a></div>
+      <div id="sittings"></div>
+
+      <div class="btnrow"><button class="btn ghost danger" type="button" id="delete-candidate">Delete this candidate and all their data</button></div>
+    </div>
+  </section>
+
+  <!-- ---------------- observed outcomes ---------------- -->
+  <section class="panel tabpane" id="pane-outcomes" hidden>
+    <h2>Observed outcomes</h2>
+    <p class="hint">Mock verdicts against the real PRC results the centre has recorded. These are counts, not a model and not a probability — they are the only data from which a real calibration could ever be built, and they let you see for yourself whether your mock tracks the examination.</p>
+    <div class="field narrow"><label for="o-profile">Profile</label><select id="o-profile"></select></div>
+    <div id="calibration"></div>
+  </section>
+
+  <div class="note">
+    <p>A scoring and diagnostic aid for a review centre, not PRC and not a guarantee of anything. It does not register anyone for an examination, does not publish results, does not make any candidate eligible, certified or licensed, and does not predict an examination outcome. The pass rules it applies are the ones <em>you</em> entered, from the issuances <em>you</em> named — check them against the current rules for your profession before you rely on a verdict.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

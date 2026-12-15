@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "readme": [
+    "THE ONE PLACE this tool holds a pass mark, a no-grade-below floor or a subject weight.",
+    "Edit this file, or edit the profiles in the tool's own interface, which writes back here.",
+    "",
+    "Every number is { \"value\": ..., \"source\": \"...\" }. The source is the board issuance the",
+    "number was taken from. A number with an empty source is shown as UNVERIFIED in the interface",
+    "and every verdict scored under that profile is stamped DRAFT and cannot be released to a",
+    "candidate. Setting \"confirmed\": true is a person at the review centre saying they have",
+    "checked each figure in the profile against the issuance named. Nothing else lifts the DRAFT.",
+    "",
+    "WHAT IS SEEDED AND WHAT IS NOT. Seeded: the general average and the no-grade-below floor for",
+    "nursing and for criminology, each attributed to the Republic Act named in its source and each",
+    "still unconfirmed. NOT seeded, anywhere: subject lists and subject weights. This tool has no",
+    "citable source for how PRC weights the subjects of any licensure examination, and an",
+    "authoritative-looking wrong weight is far worse than an empty list the centre has to fill. Take",
+    "the subjects and weights from the board's own issuance for the profession, or from your",
+    "candidates' PRC rating slips, and put that issuance in each weight's source field.",
+    "",
+    "roundTo: how many decimal places the weighted average is rounded to (half-up) before it is",
+    "compared with the pass mark. -1 compares the unrounded average, which is the strictest reading",
+    "and the shipped default. PRC's own rounding practice is not stated in any issuance this tool",
+    "can cite, which is why it is a parameter and why its source is empty.",
+    "",
+    "items: how many questions of that subject a delivered mock paper draws from the question bank.",
+    "That is the centre's own choice, not a rule, so it carries no source."
+  ],
+  "profiles": [
+    {
+      "id": "nursing",
+      "profession": "Nursing — Nurse Licensure Examination",
+      "board": "Professional Regulatory Board of Nursing",
+      "passMark": {
+        "value": 75,
+        "source": "Republic Act No. 9173, the Philippine Nursing Act of 2002: a candidate must obtain a general average of at least seventy-five percent (75%) in the nurse licensure examination. Transcribed here from that Act — confirm against the published text and any later amendment before you rely on it."
+      },
+      "floor": {
+        "value": 60,
+        "source": "Republic Act No. 9173, the Philippine Nursing Act of 2002: with a rating of not below sixty percent (60%) in any subject. Transcribed here from that Act — confirm against the published text and any later amendment before you rely on it."
+      },
+      "roundTo": -1,
+      "rounding": { "value": null, "source": "" },
+      "confirmed": false,
+      "confirmedBy": "",
+      "confirmedOn": "",
+      "subjects": [],
+      "notes": "Subjects and weights are deliberately empty. Add one entry per examination subject with the weight from the Board of Nursing's own issuance, and name that issuance in the weight's source."
+    },
+    {
+      "id": "criminology",
+      "profession": "Criminology — Criminologist Licensure Examination",
+      "board": "Professional Regulatory Board of Criminology",
+      "passMark": {
+        "value": 75,
+        "source": "Republic Act No. 11131, the Philippine Criminology Profession Act of 2018: a general average of at least seventy-five percent (75%) in the criminologist licensure examination. Transcribed here from that Act — confirm against the published text before you rely on it."
+      },
+      "floor": {
+        "value": 60,
+        "source": "Republic Act No. 11131, the Philippine Criminology Profession Act of 2018: with no grade lower than sixty percent (60%) in any subject. Transcribed here from that Act — confirm against the published text before you rely on it."
+      },
+      "roundTo": -1,
+      "rounding": { "value": null, "source": "" },
+      "confirmed": false,
+      "confirmedBy": "",
+      "confirmedOn": "",
+      "subjects": [],
+      "notes": "Subjects and weights are deliberately empty. RA 11131 does set out the subjects of the examination and their relative weights; take them from the published text of the Act or the board's issuance rather than from this tool, and name your source in each weight."
+    },
+    {
+      "id": "cpa",
+      "profession": "Accountancy — Certified Public Accountant Licensure Examination",
+      "board": "Professional Regulatory Board of Accountancy",
+      "passMark": { "value": null, "source": "" },
+      "floor": { "value": null, "source": "" },
+      "roundTo": -1,
+      "rounding": { "value": null, "source": "" },
+      "confirmed": false,
+      "confirmedBy": "",
+      "confirmedOn": "",
+      "subjects": [],
+      "notes": "Nothing is seeded for this profession: this tool has no citable source for its pass mark, its floor or its subject weights. Enter them from the Board of Accountancy's own issuance. Until then the tool reports this profile as incomplete and refuses to score a paper under it."
+    },
+    {
+      "id": "let",
+      "profession": "Teaching — Licensure Examination for Teachers",
+      "board": "Professional Regulatory Board for Professional Teachers",
+      "passMark": { "value": null, "source": "" },
+      "floor": { "value": null, "source": "" },
+      "roundTo": -1,
+      "rounding": { "value": null, "source": "" },
+      "confirmed": false,
+      "confirmedBy": "",
+      "confirmedOn": "",
+      "subjects": [],
+      "notes": "Nothing is seeded for this profession: this tool has no citable source for its pass mark or its subject weights, and the weighting differs between the elementary and secondary levels. Enter each level as its own profile from the board's own issuance."
+    },
+    {
+      "id": "civil-engineering",
+      "profession": "Civil Engineering — Civil Engineer Licensure Examination",
+      "board": "Professional Regulatory Board of Civil Engineering",
+      "passMark": { "value": null, "source": "" },
+      "floor": { "value": null, "source": "" },
+      "roundTo": -1,
+      "rounding": { "value": null, "source": "" },
+      "confirmed": false,
+      "confirmedBy": "",
+      "confirmedOn": "",
+      "subjects": [],
+      "notes": "Nothing is seeded for this profession. Engineering examinations are weighted per discipline; enter the pass mark, the floor and the subject weights for the discipline you are preparing candidates for, from the board's own issuance, and copy this profile per discipline."
+    }
+  ]
+}
