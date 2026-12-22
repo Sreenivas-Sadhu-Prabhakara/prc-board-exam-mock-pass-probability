@@ -59,7 +59,7 @@
 
     <h2>The rules it implements</h2>
     <p>Two rules, both taken from the profile <em>you</em> fill in, and both printed with every verdict:</p>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
     <table class="breakdown">
       <tr><td><strong>Rule</strong></td><td><strong>How it is applied</strong></td><td><strong>Where the number comes from</strong></td></tr>
       <tr><td>Weighted general average</td><td>Σ (rating × weight) ÷ 100 over every subject of the profile, to 4 decimal places, half-up. Weights must add to 100%.</td><td>The profile's subject weights and their sources — which you enter.</td></tr>
@@ -70,7 +70,7 @@
 
     <h3>What this tool ships, and what it refuses to ship</h3>
     <p>The rule profile file arrives with five professions named and <strong>almost nothing filled in</strong>. That is deliberate. An authoritative-looking wrong weight is far worse than an empty field somebody has to fill: a review centre would score a year of mocks against it and tell candidates they were ready.</p>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
     <table class="breakdown">
       <tr><td><strong>Profile</strong></td><td><strong>Seeded</strong></td><td><strong>Attributed to</strong></td></tr>
       <tr><td>nursing</td><td>General average 75%, no rating below 60%</td><td><strong>Republic Act No. 9173</strong>, the Philippine Nursing Act of 2002 — transcribed from that Act; confirm against the published text and any later amendment</td></tr>
@@ -86,7 +86,7 @@
 
     <h2>Worked example</h2>
     <p>A nursing candidate's mock, under a profile the centre has completed with two subjects weighted 60/40 and confirmed against its sources.</p>
-    <pre>Nursing Practice I    rating 95    weight 60%   →  57.00 points,   0.00 lost
+    <pre tabindex="0">Nursing Practice I    rating 95    weight 60%   →  57.00 points,   0.00 lost
 Nursing Practice II   rating 59    weight 40%   →  23.60 points,   6.40 lost
 
 Weighted general average  80.6000  (compared unrounded)
@@ -118,7 +118,7 @@ Readiness index 99.6 — not a pass probability
 
     <h2>Install &amp; run</h2>
     <p>One jar, nothing outside the JDK — no Spring, no runtime dependencies. With Java 21 or later and Maven:</p>
-    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/prc-board-exam-mock-pass-probability
+    <pre tabindex="0">git clone https://github.com/Sreenivas-Sadhu-Prabhakara/prc-board-exam-mock-pass-probability
 cd prc-board-exam-mock-pass-probability
 mvn -q package
 java -jar target/prc-board-exam-mock-pass-probability.jar

@@ -52,7 +52,7 @@
   <section class="panel tabpane" id="pane-profiles">
     <h2>Rule profiles</h2>
     <p class="hint">One profile per profession: the general average a candidate must reach, the rating no subject may fall below, and the subjects with their weights. Every number carries the issuance it came from. This is the only place in the tool where any of these numbers is written — the file is <span class="mono" id="rules-file"></span>, and you can edit it by hand instead.</p>
-    <div class="tablewrap"><table class="board" id="profiles"></table></div>
+    <div tabindex="0" class="tablewrap"><table class="board" id="profiles"></table></div>
     <div class="btnrow">
       <button class="btn ghost" type="button" id="new-profile">New profile</button>
     </div>
@@ -87,7 +87,7 @@
 
         <h4>Subjects and weights</h4>
         <p class="hint">Weights must add up to 100%. Nothing here is shipped with this tool: take each weight from the board's own issuance for the profession, or from your candidates' PRC rating slips, and name that source. <span id="pe-weight-total"></span></p>
-        <div class="tablewrap"><table class="board" id="pe-subjects"></table></div>
+        <div tabindex="0" class="tablewrap"><table class="board" id="pe-subjects"></table></div>
         <div class="btnrow"><button class="btn ghost" type="button" id="pe-add-subject">Add a subject</button></div>
 
         <div class="btnrow">
@@ -117,7 +117,7 @@
   <section class="panel tabpane" id="pane-candidates" hidden>
     <h2>Candidates</h2>
     <p class="hint">Names and scores are personal data. They stay in the local data file shown in the header, are never sent anywhere, and never appear in an exported filename. Deleting a candidate removes every sitting and open paper of theirs.</p>
-    <div class="tablewrap"><table class="board" id="candidates"></table></div>
+    <div tabindex="0" class="tablewrap"><table class="board" id="candidates"></table></div>
     <form id="candidate-form" class="grid3">
       <div class="field"><label for="c-name">Name</label><input type="text" id="c-name" required></div>
       <div class="field"><label for="c-profile">Profession</label><select id="c-profile"></select></div>
