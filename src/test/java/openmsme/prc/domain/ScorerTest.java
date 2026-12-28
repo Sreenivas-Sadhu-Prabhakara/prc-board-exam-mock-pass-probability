@@ -33,7 +33,7 @@ class ScorerTest {
                 Arguments.of("clear fail on the average", Fixtures.twoSubject(RuleProfile.NO_ROUNDING),
                         Fixtures.ratings("A", "70", "B", "72"), Verdict.Outcome.FAIL, ""),
                 // The case the catalog entry exists for: the average is fine, one subject is not.
-                Arguments.of("passes the average, disqualified by the floor",
+                Arguments.of("passes the average, fails on the floor",
                         Fixtures.twoSubject(RuleProfile.NO_ROUNDING),
                         Fixtures.ratings("A", "95", "B", "59"), Verdict.Outcome.FAIL, ""),
                 Arguments.of("exactly on the floor is not below it", Fixtures.twoSubject(RuleProfile.NO_ROUNDING),
@@ -223,5 +223,96 @@ class ScorerTest {
             assertNotEquals(Verdict.Outcome.PASS, v.outcome());
             assertFalse(v.scored());
         }
+    }
+
+    // ---------- what follows an average met with a subject below the floor ----------
+
+    @Test
+    void withoutARetakeRuleTheVerdictClaimsNoNextStep() {
+        Verdict v = Scorer.score("test", Fixtures.twoSubject(RuleProfile.NO_ROUNDING), Fixtures.ratings("A", "95", "B", "59"));
+        assertEquals(Verdict.Outcome.FAIL, v.outcome());
+        assertTrue(v.band().contains("would not pass"), v.band());
+        assertTrue(v.band().contains("records no rule for what follows"), v.band());
+        assertFalse(v.band().contains("disqualif"), v.band());
+    }
+
+    @Test
+    void aRetakeRuleNamesTheSubjectsToRetakeAndTheMarkNeeded() {
+        RuleProfile p = Fixtures.withRetake("80", "2", "Deferred: retake once within two years.");
+        Verdict v = Scorer.score(p.id(), p, Fixtures.ratings("A", "95", "B", "90", "C", "55"));
+        assertEquals(Verdict.Outcome.FAIL, v.outcome(), "the first sitting still does not pass");
+        assertTrue(v.band().contains("retake only C, needing at least 80% in it"), v.band());
+        assertTrue(v.band().contains("Deferred: retake once within two years."), v.band());
+        assertTrue(v.rules().stream().anyMatch(r -> r.contains("needs at least 80%")), v.rules().toString());
+    }
+
+    @Test
+    void moreSubjectsBelowTheFloorThanMayBeRetakenFailsTheWholeExamination() {
+        // pass mark 50 so the average is met with up to three subjects at 59
+        RuleProfile wide = new RuleProfile("wide", "Wide", "", Fixtures.fig("50", Fixtures.SRC),
+                Fixtures.fig("60", Fixtures.SRC), RuleProfile.NO_ROUNDING, Fixtures.fig(null, Fixtures.SRC), true,
+                "R", "2026-12-15", List.of(new Subject("A", "", Fixtures.fig("40", Fixtures.SRC), 1),
+                        new Subject("B", "", Fixtures.fig("20", Fixtures.SRC), 1),
+                        new Subject("C", "", Fixtures.fig("20", Fixtures.SRC), 1),
+                        new Subject("D", "", Fixtures.fig("20", Fixtures.SRC), 1)), "",
+                new Retake(Fixtures.fig("80", Fixtures.SRC), Fixtures.fig("2", Fixtures.SRC), ""));
+        Verdict twoBelow = Scorer.score("wide", wide, Fixtures.ratings("A", "100", "B", "59", "C", "59", "D", "90"));
+        assertTrue(twoBelow.band().contains("retake only B, C"), twoBelow.band());
+        Verdict threeBelow = Scorer.score("wide", wide, Fixtures.ratings("A", "100", "B", "59", "C", "59", "D", "59"));
+        assertEquals(Verdict.Outcome.FAIL, threeBelow.outcome());
+        assertTrue(threeBelow.band().contains("failing the whole examination"), threeBelow.band());
+        assertFalse(threeBelow.band().contains("retake only"), threeBelow.band());
+    }
+
+    @Test
+    void aRetakePaperIsScoredAgainstTheRetakeMarkOnTheBoundary() {
+        RuleProfile p = Fixtures.withRetake("80", "2", "Else all subjects are retaken.");
+        Verdict at = Scorer.scoreRetake(p.id(), p, Fixtures.ratings("C", "80"));
+        assertEquals(Verdict.Outcome.PASS, at.outcome(), at.findings().toString());
+        assertTrue(at.retake());
+        assertNull(at.weightedAverage());
+        assertNull(at.readiness());
+        Verdict under = Scorer.scoreRetake(p.id(), p, Fixtures.ratings("C", "79.99"));
+        assertEquals(Verdict.Outcome.FAIL, under.outcome(), "79.99 is under a retake mark of 80, though it clears 75");
+        assertEquals(List.of("C"), under.belowFloor());
+        assertTrue(under.band().contains("Else all subjects are retaken."), under.band());
+        Verdict nursingStyle = Scorer.scoreRetake(p.id(), Fixtures.withRetake("75", null, ""), Fixtures.ratings("C", "75"));
+        assertEquals(Verdict.Outcome.PASS, nursingStyle.outcome());
+        assertEquals(Verdict.Outcome.FAIL,
+                Scorer.scoreRetake(p.id(), Fixtures.withRetake("75", null, ""), Fixtures.ratings("C", "74.99")).outcome());
+    }
+
+    @Test
+    void aRetakePaperCannotBeScoredWithoutTheRuleOrWithTooManyOrUnknownSubjects() {
+        Verdict noRule = Scorer.scoreRetake("test", Fixtures.twoSubject(RuleProfile.NO_ROUNDING), Fixtures.ratings("B", "90"));
+        assertEquals(Verdict.Outcome.CANNOT_SCORE, noRule.outcome());
+        assertTrue(says(noRule, "holds no pass mark for a retaken subject"));
+        RuleProfile p = Fixtures.withRetake("80", "2", "");
+        assertEquals(Verdict.Outcome.CANNOT_SCORE,
+                Scorer.scoreRetake(p.id(), p, Fixtures.ratings("A", "90", "B", "90", "C", "90")).outcome());
+        assertTrue(says(Scorer.scoreRetake(p.id(), p, Fixtures.ratings("Z", "90")), "not a subject"));
+        assertTrue(says(Scorer.scoreRetake(p.id(), p, Fixtures.ratings()), "needs a rating for each subject"));
+    }
+
+    @Test
+    void anUnsourcedRetakeMarkKeepsTheVerdictDraft() {
+        RuleProfile p = new RuleProfile("u", "U", "", Fixtures.fig("75", Fixtures.SRC), Fixtures.fig("60", Fixtures.SRC),
+                RuleProfile.NO_ROUNDING, Fixtures.fig(null, Fixtures.SRC), true, "R", "2026-12-15",
+                List.of(new Subject("A", "", Fixtures.fig("100", Fixtures.SRC), 1)), "",
+                new Retake(Figure.of("80", ""), Figure.NONE, ""));
+        assertTrue(p.unsourced().contains("pass mark for a retaken subject"));
+        assertTrue(Scorer.scoreRetake("u", p, Fixtures.ratings("A", "90")).draft());
+    }
+
+    @Test
+    void aSittingIsScoredTheWayItWasSat() {
+        RuleProfile p = Fixtures.withRetake("80", "2", "");
+        Sitting full = new Sitting("S1", "C1", p.id(), "Mock", java.time.LocalDate.of(2026, 12, 1), null,
+                Fixtures.ratings("A", "95", "B", "90", "C", "55"), "manual", Sitting.Actual.UNKNOWN, null, "");
+        assertFalse(full.retake(), "a sitting made the old way is a full paper");
+        assertFalse(Scorer.score(p, full).retake());
+        Sitting retake = new Sitting("S2", "C1", p.id(), "Retake", java.time.LocalDate.of(2026, 12, 1), null,
+                Fixtures.ratings("C", "85"), "manual", Sitting.Actual.UNKNOWN, null, "", true);
+        assertEquals(Verdict.Outcome.PASS, Scorer.score(p, retake).outcome());
     }
 }

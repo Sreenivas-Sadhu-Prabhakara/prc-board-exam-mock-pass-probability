@@ -78,7 +78,7 @@
       byId("pane-" + t).hidden = t !== name;
     });
     Array.prototype.forEach.call(byId("tabs").querySelectorAll("button"), function (b) {
-      b.setAttribute("aria-selected", b.getAttribute("data-tab") === name ? "true" : "false");
+      b.setAttribute("aria-pressed", b.getAttribute("data-tab") === name ? "true" : "false");
     });
     if (name === "outcomes") drawCalibration();
   }
@@ -121,6 +121,7 @@
     if (!p.complete) span.appendChild(chip("incomplete", "red"));
     else if (p.draft) span.appendChild(chip("draft", "amber"));
     else span.appendChild(chip("confirmed", "green"));
+    if (p.shippedRetake) span.appendChild(chip("shipped retake rule not taken — open to review", "amber"));
     return span;
   }
 
@@ -154,7 +155,7 @@
       var t = el("table", "board");
       t.appendChild(row(["Subject code", "Items in the bank"], true));
       Object.keys(b.bySubject).forEach(function (k) { t.appendChild(row([k, b.bySubject[k]])); });
-      var w = el("div", "tablewrap"); w.appendChild(t); box.appendChild(w);
+      var w = el("div", "tablewrap"); w.tabIndex = 0; w.appendChild(t); box.appendChild(w);
     }
     if (b.rejected.length) {
       var ul = el("ul", "findings");
@@ -175,8 +176,10 @@
   var BLANK = {
     id: "", profession: "", board: "", passMark: { value: null, source: "" }, floor: { value: null, source: "" },
     roundTo: -1, rounding: { value: null, source: "" }, confirmed: false, confirmedBy: "", confirmedOn: "",
-    subjects: [], notes: "", problems: [], unsourced: [], complete: false, draft: true, weightTotal: 0
+    subjects: [], notes: "", problems: [], unsourced: [], complete: false, draft: true, weightTotal: 0,
+    retake: { mark: { value: null, source: "" }, maxSubjects: { value: null, source: "" }, note: "" }, shippedRetake: null
   };
+  var NO_RETAKE = BLANK.retake;
 
   var subjectRows = [];   // the editor's working copy
 
@@ -197,6 +200,13 @@
     byId("pe-floor-src").value = p.floor.source;
     byId("pe-round-src").value = p.rounding.source;
     byId("pe-note").value = p.notes;
+    var rt = p.retake || NO_RETAKE;
+    byId("pe-retake").value = rt.mark.value === null ? "" : rt.mark.value;
+    byId("pe-retake-src").value = rt.mark.source;
+    byId("pe-retake-max").value = rt.maxSubjects.value === null ? "" : rt.maxSubjects.value;
+    byId("pe-retake-max-src").value = rt.maxSubjects.source;
+    byId("pe-retake-note").value = rt.note;
+    drawShippedRetake(p);
     byId("pe-delete").hidden = id === null;
     subjectRows = p.subjects.map(function (s) {
       return { code: s.code, name: s.name, weight: s.weightPercent.value === null ? "" : String(s.weightPercent.value),
@@ -207,6 +217,29 @@
     drawConfirmState(p);
     drawProfiles();
   }
+
+  /* A profile saved before this version cannot pick up a rule the tool now ships: say so, never apply it silently. */
+  function drawShippedRetake(p) {
+    var box = byId("pe-shipped"), sh = p.shippedRetake;
+    box.hidden = !sh;
+    if (!sh) return;
+    var have = p.retake && p.retake.mark.value !== null;
+    byId("pe-shipped-text").textContent = (have ? "Your saved retake rule differs from the one this version ships"
+      : "Your saved profile has no retake rule, but this version ships one (added 29 December 2026)")
+      + ": at least " + sh.mark.value + "% in each retaken subject"
+      + (sh.maxSubjects.value === null ? "" : ", at most " + sh.maxSubjects.value + " subjects retaken")
+      + ". Source: " + sh.mark.source + " Taking it replaces only the retake rule and clears this profile's"
+      + " confirmation, so a person must check the figures again.";
+  }
+
+  byId("pe-take-shipped").addEventListener("click", function () {
+    if (!editing) return;
+    api("POST", "/api/profile/take-shipped-retake" + q({ id: editing })).then(function (s) {
+      state = s;
+      flash("Shipped retake rule taken. The profile is unconfirmed until someone checks it again.", "ok");
+      drawProfiles(); fillProfileSelects(); editProfile(editing);
+    }).catch(fail);
+  });
 
   function drawProfileProblems(p) {
     var ul = byId("pe-problems");
@@ -295,7 +328,12 @@
         return { code: s.code.trim(), name: s.name, weightPercent: { value: s.weight.trim(), source: s.source },
           items: Number(s.items || 0) };
       }),
-      notes: byId("pe-note").value
+      notes: byId("pe-note").value,
+      retake: {
+        mark: { value: byId("pe-retake").value.trim(), source: byId("pe-retake-src").value },
+        maxSubjects: { value: byId("pe-retake-max").value.trim(), source: byId("pe-retake-max-src").value },
+        note: byId("pe-retake-note").value
+      }
     };
   }
 
@@ -476,7 +514,8 @@
       var v = byId("rate-" + s.code).value.trim();
       if (v !== "") ratings[s.code] = v;
     });
-    var body = { label: byId("s-label").value || "Mock", takenOn: byId("s-date").value, ratings: ratings };
+    var body = { label: byId("s-label").value || "Mock", takenOn: byId("s-date").value, ratings: ratings,
+      retake: byId("s-retake").checked };
     api("POST", "/api/sitting" + q({ candidate: cand.id }), body).then(function (v) {
       flash("Paper scored. The verdict shows the rule and the numbers it came from.", "ok");
       show(v);
@@ -518,6 +557,7 @@
       card.appendChild(deleteRow(s));
       return card;
     }
+    if (v.retake) return retakeCard(card, s, v);
 
     var head = el("p");
     head.appendChild(el("strong", "", "Weighted general average " + v.weightedAverage));
@@ -543,7 +583,7 @@
       if (l.belowFloor) tr.className = "bad";
       t.appendChild(tr);
     });
-    var w = el("div", "tablewrap"); w.appendChild(t);
+    var w = el("div", "tablewrap"); w.tabIndex = 0; w.appendChild(t);
     card.appendChild(el("p", "hint", "Per-subject diagnostics. \"Points lost\" is how much of the general"
       + " average this subject costs: (pass mark − rating) × weight ÷ 100. The biggest number is where the"
       + " revision time goes."));
@@ -555,6 +595,31 @@
     card.appendChild(r);
     card.appendChild(el("p", "formula", v.readiness.formula));
 
+    if (v.findings.length) card.appendChild(findingList(v.findings));
+    card.appendChild(actualRow(s));
+    card.appendChild(deleteRow(s));
+    return card;
+  }
+
+  /* A retake paper: only the retaken subjects, each against the retake pass mark; no average, no index. */
+  function retakeCard(card, s, v) {
+    card.querySelector("h4").appendChild(chip("retake of deferred subjects", ""));
+    card.appendChild(el("p", "", v.band));
+    var rules = el("ol", "ruleset");
+    v.rules.forEach(function (r) { rules.appendChild(el("li", "", r)); });
+    card.appendChild(el("p", "hint", "The rule applied, and where it came from:"));
+    card.appendChild(rules);
+    var t = el("table", "board matrix");
+    t.appendChild(row(["Subject", "Rating %", "Points short of the retake mark", ""], true));
+    v.lines.forEach(function (l) {
+      var tr = row([l.code + " · " + (l.name || ""), "", "", l.belowFloor ? chip("below the retake mark", "red") : ""]);
+      tr.replaceChild(numCell(l.rating), tr.children[1]);
+      tr.replaceChild(numCell(l.shortfall), tr.children[2]);
+      if (l.belowFloor) tr.className = "bad";
+      t.appendChild(tr);
+    });
+    var w = el("div", "tablewrap"); w.tabIndex = 0; w.appendChild(t);
+    card.appendChild(w);
     if (v.findings.length) card.appendChild(findingList(v.findings));
     card.appendChild(actualRow(s));
     card.appendChild(deleteRow(s));
@@ -742,7 +807,7 @@
       t.appendChild(row(["", "Passed the PRC exam", "Did not pass"], true));
       t.appendChild(row(["Mock said would pass", c.mockPassPrcPass, c.mockPassPrcFail]));
       t.appendChild(row(["Mock said would not pass", c.mockFailPrcPass, c.mockFailPrcFail]));
-      var w = el("div", "tablewrap"); w.appendChild(t);
+      var w = el("div", "tablewrap"); w.tabIndex = 0; w.appendChild(t);
       box.appendChild(w);
       box.appendChild(el("p", "hint", c.withOutcome + " sitting(s) with a recorded PRC result · "
         + c.awaitingOutcome + " still awaiting one"

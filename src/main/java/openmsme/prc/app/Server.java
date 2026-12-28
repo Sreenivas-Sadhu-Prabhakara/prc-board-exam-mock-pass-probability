@@ -51,6 +51,8 @@ final class Server {
     private final Clock clock;
     private final HttpServer http;
     private volatile Bank bank;
+    /** The rule profiles this version ships, to name a saved profile that lacks a rule they now carry. */
+    private final RuleProfiles shipped = loadShipped();
 
     Server(Store<RuleProfiles> rules, Store<Register> data, Path bankPath, Clock clock, InetSocketAddress addr)
             throws IOException {
@@ -214,7 +216,24 @@ final class Server {
                     }
                     ps.put(new RuleProfile(p.id(), p.profession(), p.board(), p.passMark(), p.floor(),
                             p.roundTo(), p.rounding(), on, on ? by : "", on ? today().toString() : "",
-                            p.subjects(), p.notes()));
+                            p.subjects(), p.notes(), p.retake()));
+                });
+                sendJson(ex, 200, state());
+            }
+            case "POST /api/profile/take-shipped-retake" -> {
+                String id = need(q, "id");
+                RuleProfile from = shipped.get(id);
+                if (from == null || !from.retake().supplied()) {
+                    throw new IllegalArgumentException("this version ships no retake rule for \"" + id + "\"");
+                }
+                rules.update(ps -> {
+                    RuleProfile p = ps.get(id);
+                    if (p == null) {
+                        throw new IllegalArgumentException("no rule profile \"" + id + "\"");
+                    }
+                    // New figures in the profile: a person has to check them again before release.
+                    ps.put(new RuleProfile(p.id(), p.profession(), p.board(), p.passMark(), p.floor(),
+                            p.roundTo(), p.rounding(), false, "", "", p.subjects(), p.notes(), from.retake()));
                 });
                 sendJson(ex, 200, state());
             }
@@ -241,7 +260,7 @@ final class Server {
                 Map<String, Object> b = body(ex);
                 String candidate = need(q, "candidate");
                 data.update(r -> r.record(candidate, Codec.str(b, "label"), Codec.date(b, "takenOn"),
-                        Codec.ratings(b.get("ratings")), now(), "manual"));
+                        Codec.ratings(b.get("ratings")), now(), "manual", Codec.bool(b, "retake")));
                 sendJson(ex, 200, candidateView(candidate));
             }
             case "PUT /api/sitting" -> {
@@ -263,7 +282,9 @@ final class Server {
             case "POST /api/score" -> {
                 Map<String, Object> b = body(ex);
                 String id = Codec.str(b, "profileId");
-                Verdict v = Scorer.score(id, rules.read(ps -> ps.get(id)), Codec.ratings(b.get("ratings")));
+                RuleProfile p = rules.read(ps -> ps.get(id));
+                Map<String, BigDecimal> ratings = Codec.ratings(b.get("ratings"));
+                Verdict v = Codec.bool(b, "retake") ? Scorer.scoreRetake(id, p, ratings) : Scorer.score(id, p, ratings);
                 sendJson(ex, 200, Codec.verdict(v));
             }
             case "POST /api/paper" -> {
@@ -322,7 +343,11 @@ final class Server {
         m.put("bank", Codec.bankView(bank));
         List<Object> ps = new ArrayList<>();
         for (RuleProfile p : rules.read(RuleProfiles::all)) {
-            ps.add(Codec.profileView(p));
+            Map<String, Object> view = Codec.profileView(p);
+            RuleProfile from = shipped.get(p.id());
+            boolean differs = from != null && from.retake().supplied() && !from.retake().equals(p.retake());
+            view.put("shippedRetake", differs ? Codec.retake(from.retake()) : null);
+            ps.add(view);
         }
         m.put("profiles", ps);
         m.put("candidates", data.read(r -> {
@@ -363,7 +388,16 @@ final class Server {
     }
 
     private Verdict score(Sitting s) {
-        return Scorer.score(s.profileId(), rules.read(ps -> ps.get(s.profileId())), s.ratings());
+        return Scorer.score(rules.read(ps -> ps.get(s.profileId())), s);
+    }
+
+    private static RuleProfiles loadShipped() {
+        try (InputStream in = Server.class.getResourceAsStream(Main.SEED)) {
+            return in == null ? new RuleProfiles()
+                    : Codec.profiles(Json.parseObject(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
+        } catch (IOException | IllegalArgumentException e) {
+            return new RuleProfiles(); // a broken jar resource only hides the "take the shipped rule" offer
+        }
     }
 
     private Map<String, Object> candidateView(String id) {
@@ -513,7 +547,7 @@ final class Server {
         StringBuilder b = new StringBuilder();
         b.append("candidateId,candidateName,profileId,sitting,takenOn,recordedAt,label,source,outcome,draft,")
                 .append("weightedAverage,comparedWithPassMark,readinessIndex,prcOutcome,")
-                .append("subject,subjectName,rating,weightPercent,contribution,shortfall,belowFloor\n");
+                .append("subject,subjectName,rating,weightPercent,contribution,shortfall,belowFloor,paper\n");
         for (Sitting s : data.read(r -> r.sittingsFor(candidateId))) {
             Verdict v = score(s);
             String head = csv(c.id()) + "," + csv(c.name()) + "," + csv(s.profileId()) + "," + csv(s.id()) + ","
@@ -524,14 +558,18 @@ final class Server {
                     + csv(v.comparedValue() == null ? "" : v.comparedValue().toPlainString()) + ","
                     + csv(v.readiness() == null ? "" : v.readiness().index().toPlainString()) + ","
                     + csv(s.actual().name());
+            // paper: "full", or "retake" when only deferred subjects were sat; then belowFloor means
+            // below the retake pass mark and shortfall is the points short of it.
+            String paper = s.retake() ? "retake" : "full";
             if (v.lines().isEmpty()) {
-                b.append(head).append(",,,,,,\n");
+                b.append(head).append(",,,,,,,").append(paper).append("\n");
             }
             for (Verdict.Line l : v.lines()) {
                 b.append(head).append(",").append(csv(l.code())).append(",").append(csv(l.name())).append(",")
                         .append(l.rating().toPlainString()).append(",").append(l.weight().toPlainString())
                         .append(",").append(l.contribution().toPlainString()).append(",")
-                        .append(l.shortfall().toPlainString()).append(",").append(l.belowFloor()).append("\n");
+                        .append(l.shortfall().toPlainString()).append(",").append(l.belowFloor()).append(",")
+                        .append(paper).append("\n");
             }
         }
         return b.toString();

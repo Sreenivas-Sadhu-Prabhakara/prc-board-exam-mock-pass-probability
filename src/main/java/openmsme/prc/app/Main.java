@@ -27,7 +27,7 @@ import openmsme.prc.domain.RuleProfiles;
  */
 public final class Main {
 
-    private static final String SEED = "/data/rule-profiles.json";
+    static final String SEED = "/data/rule-profiles.json";
 
     private Main() {
     }

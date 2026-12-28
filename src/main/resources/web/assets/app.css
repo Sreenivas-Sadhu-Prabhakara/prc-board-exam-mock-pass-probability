@@ -13,7 +13,7 @@
 .note.warnbox { border-left: 3px solid var(--warn); }
 
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 0; }
-.tabs .btn[aria-selected="true"] { border-color: var(--tool); color: var(--tool); }
+.tabs .btn[aria-pressed="true"] { border-color: var(--tool); color: var(--tool-text); }
 
 .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 14px; align-items: end; }
@@ -46,7 +46,7 @@ table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
   background: var(--surface-2); color: var(--ink-2); }
 .chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
 .chip.red { color: var(--bad); } .chip.red::before { background: var(--bad); }
-.chip.amber { color: var(--warn); } .chip.amber::before { background: var(--warn); }
+.chip.amber { color: color-mix(in srgb, var(--warn) 75%, var(--ink)); } .chip.amber::before { background: var(--warn); }
 .chip.green { color: var(--ok); } .chip.green::before { background: var(--ok); }
 
 ul.findings { padding-left: 0; list-style: none; margin: 8px 0; }
@@ -56,7 +56,7 @@ ul.findings li.bad { border-left-color: var(--bad); }
 ul.findings li.warn { border-left-color: var(--warn); }
 ul.findings li strong { text-transform: uppercase; font-size: .7rem; letter-spacing: .05em; margin-right: 6px; }
 ul.findings li.bad strong { color: var(--bad); }
-ul.findings li.warn strong { color: var(--warn); }
+ul.findings li.warn strong { color: color-mix(in srgb, var(--warn) 75%, var(--ink)); }
 
 .verdict-pass .v { color: var(--ok); }
 .verdict-fail .v { color: var(--bad); }
@@ -88,3 +88,5 @@ ul.findings li.warn strong { color: var(--warn); }
 
 table.matrix { width: auto; min-width: 420px; }
 table.matrix td.num { min-width: 90px; }
+.field label.checkline { display: flex; gap: 8px; align-items: flex-start; }
+.field label.checkline input { width: auto; margin-top: 4px; }

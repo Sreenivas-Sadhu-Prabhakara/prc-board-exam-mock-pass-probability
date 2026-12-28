@@ -39,6 +39,17 @@ final class Fixtures {
                 "");
     }
 
+    /** Three subjects with a criminology-style retake rule: 80% in a retaken subject, at most 2 retaken. */
+    static RuleProfile withRetake(String mark, String maxSubjects, String note) {
+        return new RuleProfile("retaker", "Retake profession", "Test board",
+                fig("75", SRC), fig("60", SRC), RuleProfile.NO_ROUNDING, fig(null, SRC),
+                true, "Registrar", "2026-12-15",
+                List.of(new Subject("A", "Subject A", fig("40", SRC), 10),
+                        new Subject("B", "Subject B", fig("30", SRC), 10),
+                        new Subject("C", "Subject C", fig("30", SRC), 10)),
+                "", new Retake(fig(mark, SRC), fig(maxSubjects, SRC), note));
+    }
+
     static Map<String, BigDecimal> ratings(Object... pairs) {
         Map<String, BigDecimal> m = new LinkedHashMap<>();
         for (int i = 0; i < pairs.length; i += 2) {

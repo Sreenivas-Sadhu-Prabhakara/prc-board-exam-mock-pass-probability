@@ -41,7 +41,7 @@ public record Calibration(String profileId, int withOutcome, int awaitingOutcome
                 awaiting++;
                 continue;
             }
-            Verdict v = Scorer.score(id, profile, s.ratings());
+            Verdict v = Scorer.score(profile, s);
             boolean prcPass = s.actual() == Sitting.Actual.PASSED;
             switch (v.outcome()) {
                 case PASS -> {

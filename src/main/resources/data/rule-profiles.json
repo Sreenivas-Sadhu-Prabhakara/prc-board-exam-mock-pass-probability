@@ -10,9 +10,9 @@
     "candidate. Setting \"confirmed\": true is a person at the review centre saying they have",
     "checked each figure in the profile against the issuance named. Nothing else lifts the DRAFT.",
     "",
-    "WHAT IS SEEDED AND WHAT IS NOT. Seeded: the general average and the no-grade-below floor for",
-    "nursing and for criminology, each attributed to the Republic Act named in its source and each",
-    "still unconfirmed. NOT seeded, anywhere: subject lists and subject weights. This tool has no",
+    "WHAT IS SEEDED AND WHAT IS NOT. Seeded: the general average, the no-grade-below floor and the",
+    "retake rule for nursing and for criminology, each attributed to the Republic Act named in its",
+    "source and each still unconfirmed. NOT seeded, anywhere: subject lists and subject weights. This tool has no",
     "citable source for how PRC weights the subjects of any licensure examination, and an",
     "authoritative-looking wrong weight is far worse than an empty list the centre has to fill. Take",
     "the subjects and weights from the board's own issuance for the profession, or from your",
@@ -24,7 +24,13 @@
     "can cite, which is why it is a parameter and why its source is empty.",
     "",
     "items: how many questions of that subject a delivered mock paper draws from the question bank.",
-    "That is the centre's own choice, not a rule, so it carries no source."
+    "That is the centre's own choice, not a rule, so it carries no source.",
+    "",
+    "retake: what the profession's Act says happens when the general average is met but a subject is",
+    "below the floor. mark is the rating needed in each retaken subject; maxSubjects is the most",
+    "subjects that may be retaken (more fails the whole examination); note is the further conditions.",
+    "Seeded for nursing (RA 9173 s. 15) and criminology (RA 11131 s. 17) only. Leave it empty for any",
+    "board whose issuance sets no such rule: the tool then says nothing about a retake."
   ],
   "profiles": [
     {
@@ -45,7 +51,15 @@
       "confirmedBy": "",
       "confirmedOn": "",
       "subjects": [],
-      "notes": "Subjects and weights are deliberately empty. Add one entry per examination subject with the weight from the Board of Nursing's own issuance, and name that issuance in the weight's source."
+      "notes": "Subjects and weights are deliberately empty. Add one entry per examination subject with the weight from the Board of Nursing's own issuance, and name that issuance in the weight's source.",
+      "retake": {
+        "mark": {
+          "value": 75,
+          "source": "Republic Act No. 9173, the Philippine Nursing Act of 2002, Section 15: an examinee with an average of 75% or higher but a rating below 60% in any subject must take the examination again but only in the subject or subjects rated below 60%, and must obtain at least 75% in the subject or subjects repeated. Read at lawphil.net on 29 December 2026 — confirm against the published text and any later amendment before you rely on it."
+        },
+        "maxSubjects": { "value": null, "source": "" },
+        "note": ""
+      }
     },
     {
       "id": "criminology",
@@ -65,7 +79,18 @@
       "confirmedBy": "",
       "confirmedOn": "",
       "subjects": [],
-      "notes": "Subjects and weights are deliberately empty. RA 11131 does set out the subjects of the examination and their relative weights; take them from the published text of the Act or the board's issuance rather than from this tool, and name your source in each weight."
+      "notes": "Subjects and weights are deliberately empty. RA 11131 does set out the subjects of the examination and their relative weights; take them from the published text of the Act or the board's issuance rather than from this tool, and name your source in each weight.",
+      "retake": {
+        "mark": {
+          "value": 80,
+          "source": "Republic Act No. 11131, the Philippine Criminology Profession Act of 2018, Section 17: an examinee with a weighted average of 75% but a grade below 60% in any subject has the result deferred and retakes that subject or subjects, once, within two years of the examination, and needs a grade not lower than 80% to pass. Read at lawphil.net on 29 December 2026 — confirm against the published text before you rely on it."
+        },
+        "maxSubjects": {
+          "value": 2,
+          "source": "Republic Act No. 11131, Section 17: any examinee who failed three (3) or more board subjects shall be deemed to have failed the board examination. The Act does not define a failed subject; this profile reads it as a grade below the 60% floor. Read at lawphil.net on 29 December 2026 — check this reading with the board."
+        },
+        "note": "The result is deferred, not failed. The retake is allowed once, within two years of the examination date; if it is not taken in time, or scores below 80%, all board subjects must be retaken."
+      }
     },
     {
       "id": "cpa",

@@ -17,6 +17,9 @@ import java.util.Map;
  * <p>Ratings are fixed once recorded — a correction is a new sitting — but the
  * {@code actual} PRC result can be filled in later, because that is the only
  * data a real calibration could ever be built from.
+ *
+ * <p>{@code retake} marks a paper of only the subjects being retaken after a
+ * deferred result; it is scored against the profile's retake pass mark.
  */
 public record Sitting(
         String id,
@@ -29,7 +32,8 @@ public record Sitting(
         String source,
         Actual actual,
         LocalDate actualOn,
-        String actualNote) {
+        String actualNote,
+        boolean retake) {
 
     /** The real PRC result for the licensure examination this mock was preparing for. */
     public enum Actual {
@@ -60,6 +64,14 @@ public record Sitting(
         }
     }
 
+    /** A full mock paper — how every sitting recorded before retakes existed reads. */
+    public Sitting(String id, String candidateId, String profileId, String label, LocalDate takenOn,
+                   Instant recordedAt, Map<String, BigDecimal> ratings, String source, Actual actual,
+                   LocalDate actualOn, String actualNote) {
+        this(id, candidateId, profileId, label, takenOn, recordedAt, ratings, source, actual, actualOn,
+                actualNote, false);
+    }
+
     public Sitting {
         id = id == null ? "" : id.trim();
         candidateId = candidateId == null ? "" : candidateId.trim();
@@ -79,6 +91,7 @@ public record Sitting(
     }
 
     public Sitting withActual(Actual a, LocalDate on, String note) {
-        return new Sitting(id, candidateId, profileId, label, takenOn, recordedAt, ratings, source, a, on, note);
+        return new Sitting(id, candidateId, profileId, label, takenOn, recordedAt, ratings, source, a, on, note,
+                retake);
     }
 }

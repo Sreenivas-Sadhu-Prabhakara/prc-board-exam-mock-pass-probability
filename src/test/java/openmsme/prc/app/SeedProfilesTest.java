@@ -108,4 +108,32 @@ class SeedProfilesTest {
             assertTrue(i.source().contains("not exam content"), i.id() + ": " + i.source());
         });
     }
+
+    @Test
+    void theRetakeRulesAreSeededForNursingAndCriminologyOnlyWithTheirSections() throws IOException {
+        RuleProfiles ps = seed();
+        RuleProfile n = ps.get("nursing");
+        assertEquals(0, n.retake().mark().value().compareTo(new java.math.BigDecimal("75")));
+        assertTrue(n.retake().mark().source().contains("Republic Act No. 9173") && n.retake().mark().source().contains("Section 15"));
+        assertFalse(n.retake().maxSubjects().supplied());
+        RuleProfile c = ps.get("criminology");
+        assertEquals(0, c.retake().mark().value().compareTo(new java.math.BigDecimal("80")));
+        assertEquals(0, c.retake().maxSubjects().value().compareTo(new java.math.BigDecimal("2")));
+        assertTrue(c.retake().mark().source().contains("Section 17"));
+        assertTrue(c.retake().maxSubjects().sourced());
+        assertTrue(c.retake().note().contains("within two years"));
+        for (String other : java.util.List.of("cpa", "let", "civil-engineering")) {
+            assertFalse(ps.get(other).retake().supplied(), other + " must not inherit a retake rule");
+        }
+    }
+
+    @Test
+    void aProfileSavedBeforeTheRetakeRuleReadsAsNoRuleAndRoundTrips() {
+        Map<String, Object> old = Json.parseObject("{\"format\":1,\"profiles\":[{\"id\":\"nursing\",\"passMark\":{\"value\":75,\"source\":\"s\"},"
+                + "\"floor\":{\"value\":60,\"source\":\"s\"},\"roundTo\":-1,\"subjects\":[]}]}");
+        RuleProfile p = Codec.profiles(old).get("nursing");
+        assertFalse(p.retake().supplied());
+        RuleProfile again = Codec.profiles(Json.parseObject(Json.write(Codec.profiles(Codec.profiles(old))))).get("nursing");
+        assertEquals(p, again);
+    }
 }

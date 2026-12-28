@@ -9,7 +9,7 @@
   <version>1.0.0</version>
   <packaging>jar</packaging>
   <name>PRC Board-Exam Mock &amp; Readiness Platform</name>
-  <description>Run timed board-format mock exams and score them under a review centre's own PRC rule profile: weighted subject averages, no-grade-below disqualifiers and per-subject diagnostics. Part of Open MSME.</description>
+  <description>Run timed board-format mock exams and score them under a review centre's own PRC rule profile: weighted subject averages, no-grade-below floors with the board's retake rule where it has one, and per-subject diagnostics. Part of Open MSME.</description>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>

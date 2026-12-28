@@ -229,4 +229,44 @@ class ServerTest {
         assertTrue(String.valueOf(bank.get("rejected")).contains("No question bank file at"),
                 String.valueOf(bank.get("rejected")));
     }
+
+    /** A nursing profile saved by an earlier version: no retake rule in the file. */
+    private static final String OLD_NURSING = """
+            {"id":"nursing","profession":"Nursing","board":"",
+             "passMark":{"value":75,"source":"RA 9173"},"floor":{"value":60,"source":"RA 9173"},
+             "roundTo":-1,"rounding":{"value":null,"source":"x"},"confirmed":false,"confirmedBy":"","confirmedOn":"",
+             "subjects":[{"code":"A","name":"","weightPercent":{"value":100,"source":"x"},"items":1}],"notes":""}""";
+
+    @Test
+    void aSavedProfileWithoutTheShippedRetakeRuleIsToldAndCanTakeItInOneAction() throws Exception {
+        assertEquals(200, call("POST", "/api/profile", OLD_NURSING).statusCode());
+        assertEquals(200, call("POST", "/api/profile/confirm?id=nursing", "{\"confirmed\":true,\"by\":\"R\"}").statusCode());
+        Map<String, Object> view = map(list(json(call("GET", "/api/state", null)).get("profiles")).get(0));
+        Map<String, Object> offer = map(view.get("shippedRetake"));
+        assertEquals("75", String.valueOf(map(offer.get("mark")).get("value")));
+        assertEquals(Boolean.TRUE, view.get("confirmed"), "nothing changes until the centre takes the rule");
+
+        Map<String, Object> after = map(list(json(call("POST", "/api/profile/take-shipped-retake?id=nursing", null))
+                .get("profiles")).get(0));
+        assertEquals(null, after.get("shippedRetake"));
+        assertEquals(Boolean.FALSE, after.get("confirmed"), "new figures must be checked again before release");
+        assertEquals("75", String.valueOf(map(map(after.get("retake")).get("mark")).get("value")));
+        assertEquals(400, call("POST", "/api/profile/take-shipped-retake?id=test", null).statusCode());
+    }
+
+    @Test
+    void aRetakeSittingIsStoredAsOneAndScoredAgainstTheRetakeMark() throws Exception {
+        String withRetake = PROFILE.replace("\"notes\":\"\"}", "\"notes\":\"\",\"retake\":{\"mark\":{\"value\":80,\"source\":\"Test issuance\"},"
+                + "\"maxSubjects\":{\"value\":null,\"source\":\"\"},\"note\":\"\"}}");
+        assertEquals(200, call("POST", "/api/profile", withRetake).statusCode());
+        String cand = String.valueOf(json(call("POST", "/api/candidate", "{\"name\":\"Ana\",\"profileId\":\"test\"}")).get("id"));
+        Map<String, Object> v = json(call("POST", "/api/sitting?candidate=" + cand,
+                "{\"label\":\"Retake\",\"takenOn\":\"2026-12-14\",\"retake\":true,\"ratings\":{\"B\":\"79.5\"}}"));
+        Map<String, Object> s = map(list(v.get("sittings")).get(0));
+        assertEquals(Boolean.TRUE, s.get("retake"));
+        assertEquals("FAIL", map(s.get("verdict")).get("outcome"));
+        assertTrue(String.valueOf(map(s.get("verdict")).get("band")).contains("below the retake pass mark of 80%"));
+        String csv = call("GET", "/api/report.csv?candidate=" + cand, null).body();
+        assertTrue(csv.lines().skip(1).allMatch(l -> l.endsWith(",retake")), csv);
+    }
 }

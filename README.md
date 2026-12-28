@@ -2,7 +2,7 @@
 
 A free, local tool for PRC licensure review centres. It scores mock papers the way a licensure
 examination is actually passed — a **weighted general average across subjects** and a
-**no-grade-below disqualifier** — gives **per-subject diagnostics**, and delivers **timed papers**
+**no-grade-below floor** — gives **per-subject diagnostics**, and delivers **timed papers**
 from the centre's own question bank.
 
 Part of [Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/) — open-source tools for
@@ -46,8 +46,14 @@ passed, and the three other cells of that table.
 - **Blocks structurally on unverified figures.** A profile with any unsourced figure, or that nobody
   has confirmed, stamps every verdict **DRAFT** and refuses to release it to a candidate.
 - **Scores under the real rule.** Weighted general average in exact decimal arithmetic, then the
-  floor check. A paper that clears the average and fails the floor fails, and the verdict names the
-  subject and the shortfall.
+  floor check. A paper that clears the average and fails the floor would not pass, and the verdict
+  names the subject and the shortfall. Where the profile holds a **retake rule** (seeded for nursing
+  and criminology), the verdict also gives the next step: retake only that subject, and the mark
+  needed in it.
+- **Scores a retake of deferred subjects.** Tick *Retake of deferred subjects only* and rate just the
+  subjects being retaken; each is judged against the profile's retake pass mark (75% nursing, 80%
+  criminology as seeded), with no average and no readiness index. The CSV export marks these rows
+  `retake` in its last column, `paper`.
 - **Shows the rule and the numbers behind every verdict** — the rules applied with their citations,
   and per subject the rating, weight, points contributed and **points lost**
   ((pass mark − rating) × weight ÷ 100), which is where revision time is worth most.
@@ -69,7 +75,8 @@ spreadsheet of mock scores and no way to tell a candidate what the board would h
 | Rule | How it is applied | Source |
 | --- | --- | --- |
 | Weighted general average | Σ (rating × weight) ÷ 100 over every subject, 4 decimal places, half-up; weights must total 100% | The profile's weights and the issuance you name for each |
-| No grade below | Any subject under the floor disqualifies the paper whatever the average; the subject is named | The profile's floor and its source |
+| No grade below | Any subject under the floor means the paper would not pass, whatever the average; the subject is named. The tool says what follows only where the profile holds a retake rule; otherwise it says it records none | The profile's floor and its source |
+| Retake of deferred subjects | With the average met and subjects below the floor: retake only those subjects, needing the profile's retake mark in each; more than the profile's limit below the floor fails the whole examination. A retake paper is scored against the retake mark alone | Nursing: **RA 9173 s. 15**, 75% in each repeated subject ([text](https://lawphil.net/statutes/repacts/ra2002/ra_9173_2002.html), read 29 Dec 2026). Criminology: **RA 11131 s. 17**, result deferred, one retake within two years, 80% needed, else all subjects are retaken; three or more failed subjects fail the whole examination ([text](https://lawphil.net/statutes/repacts/ra2018/ra_11131_2018.html), read 29 Dec 2026). RA 11131 does not define a failed subject: the seed reads it as below the 60% floor (limit 2), which is this tool's reading |
 | Rounding before comparison | Rounded to the profile's places, half-up, before the comparison; default **no rounding** (strictest), both figures shown | **This tool's parameter, not a PRC rule** — no issuance it can cite states PRC's rounding practice, so it is shown as unverified until you can cite one |
 
 ### What is seeded, and what is deliberately not
@@ -80,12 +87,18 @@ weight is far worse than an empty field someone must fill.
 
 | Profile | Seeded | Attributed to |
 | --- | --- | --- |
-| `nursing` | General average 75%, no rating below 60% | **Republic Act No. 9173**, the Philippine Nursing Act of 2002 — transcribed from that Act; confirm against the published text and any later amendment |
-| `criminology` | General average 75%, no grade below 60% | **Republic Act No. 11131**, the Philippine Criminology Profession Act of 2018 — transcribed from that Act; confirm against the published text |
+| `nursing` | General average 75%, no rating below 60%; retake rule: 75% in each repeated subject | **Republic Act No. 9173**, the Philippine Nursing Act of 2002 — transcribed from that Act; confirm against the published text and any later amendment |
+| `criminology` | General average 75%, no grade below 60%; retake rule: 80% in the retaken subject, at most 2 subjects, deferral conditions | **Republic Act No. 11131**, the Philippine Criminology Profession Act of 2018 — transcribed from that Act; confirm against the published text |
 | `cpa`, `let`, `civil-engineering` | Nothing but the profession's name | No citable source held by this tool — enter them from the board's own issuance |
 | **Subject weights, every profession** | **Nothing, anywhere** | Take each from the board's issuance or your candidates' PRC rating slips, and name that source. `SeedProfilesTest` fails the build if a weighting is ever seeded. |
 
-Nothing shipped is pre-confirmed and no shipped profile can score a paper. No PRC resolution number,
+Nothing shipped is pre-confirmed and no shipped profile can score a paper.
+
+**If you ran an earlier version**, your `./prc-rule-profiles.json` was copied before the retake rule
+existed, so your nursing and criminology profiles have none and their verdicts say "records no rule
+for what follows". The tool does not change your file by itself: the profile list marks each such
+profile, and its editor offers **Take the shipped retake rule**. That replaces only the retake rule
+and clears the profile's confirmation, so someone checks the new figures before release. No PRC resolution number,
 no passing percentage beyond the two Republic Acts above, and no examination date appears anywhere
 in this tool, because it cannot attribute them.
 

@@ -85,6 +85,20 @@
           <div class="field"><label for="pe-note">Notes</label><input type="text" id="pe-note" name="notes"></div>
         </div>
 
+        <h4>When the average is met but a subject is below the floor</h4>
+        <p class="hint">Only some boards let a candidate retake just the failed subjects (nursing, RA 9173 s. 15; criminology, RA 11131 s. 17). Leave these empty if this board's issuance sets no such rule: the verdict then says nothing about a retake.</p>
+        <div class="note" id="pe-shipped" hidden>
+          <p id="pe-shipped-text"></p>
+          <div class="btnrow"><button class="btn ghost" type="button" id="pe-take-shipped">Take the shipped retake rule</button></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="pe-retake">Pass mark in a retaken subject (%) <span class="hint">empty = no retake rule</span></label><input type="text" inputmode="decimal" id="pe-retake" name="retakeMark"></div>
+          <div class="field"><label for="pe-retake-src">Issuance it came from</label><input type="text" id="pe-retake-src" name="retakeSource"></div>
+          <div class="field"><label for="pe-retake-max">Most subjects that may be retaken <span class="hint">more than this fails the whole examination; empty = no limit</span></label><input type="text" inputmode="numeric" id="pe-retake-max" name="retakeMax"></div>
+          <div class="field"><label for="pe-retake-max-src">Issuance it came from</label><input type="text" id="pe-retake-max-src" name="retakeMaxSource"></div>
+          <div class="field"><label for="pe-retake-note">Further conditions <span class="hint">shown with the next step, e.g. deadlines</span></label><input type="text" id="pe-retake-note" name="retakeNote"></div>
+        </div>
+
         <h4>Subjects and weights</h4>
         <p class="hint">Weights must add up to 100%. Nothing here is shipped with this tool: take each weight from the board's own issuance for the profession, or from your candidates' PRC rating slips, and name that source. <span id="pe-weight-total"></span></p>
         <div tabindex="0" class="tablewrap"><table class="board" id="pe-subjects"></table></div>
@@ -131,11 +145,12 @@
       <ul class="findings" id="cand-problems"></ul>
 
       <h3>Record a mock result</h3>
-      <p class="hint">Enter the rating for every subject of the profile. A subject left empty is not a zero: the paper comes back as <em>cannot be scored</em>.</p>
+      <p class="hint">Enter the rating for every subject of the profile. A subject left empty is not a zero: the paper comes back as <em>cannot be scored</em>. For a retake after a deferred result, tick the retake box and rate only the subjects being retaken.</p>
       <form id="sitting-form">
         <div class="grid3">
           <div class="field"><label for="s-label">Which mock</label><input type="text" id="s-label" placeholder="Mock 1"></div>
           <div class="field"><label for="s-date">Date it was sat</label><input type="date" id="s-date" required></div>
+          <div class="field"><label class="checkline"><input type="checkbox" id="s-retake"> Retake of deferred subjects only <span class="hint">rate just the subjects being retaken; scored against the profile's retake pass mark</span></label></div>
         </div>
         <div class="grid3" id="rating-fields"></div>
         <div class="btnrow"><button class="btn primary" type="submit">Score this paper</button></div>

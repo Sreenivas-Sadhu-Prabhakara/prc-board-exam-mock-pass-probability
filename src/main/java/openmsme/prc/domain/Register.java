@@ -97,13 +97,18 @@ public final class Register {
 
     public Sitting record(String candidateId, String label, LocalDate takenOn,
                           Map<String, BigDecimal> ratings, Instant recordedAt, String source) {
+        return record(candidateId, label, takenOn, ratings, recordedAt, source, false);
+    }
+
+    public Sitting record(String candidateId, String label, LocalDate takenOn,
+                          Map<String, BigDecimal> ratings, Instant recordedAt, String source, boolean retake) {
         Candidate c = candidate(candidateId);
         if (takenOn != null && recordedAt != null && takenOn.isAfter(LocalDate.ofInstant(recordedAt,
                 java.time.ZoneId.systemDefault()))) {
             throw new IllegalArgumentException("the date the mock was sat (" + takenOn + ") is in the future");
         }
         Sitting s = new Sitting("S" + nextSitting++, c.id(), c.profileId(), label, takenOn, recordedAt,
-                ratings, source, Sitting.Actual.UNKNOWN, null, "");
+                ratings, source, Sitting.Actual.UNKNOWN, null, "", retake);
         sittings.add(s);
         return s;
     }

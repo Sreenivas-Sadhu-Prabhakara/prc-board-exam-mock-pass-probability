@@ -18,6 +18,7 @@ import openmsme.prc.domain.Finding;
 import openmsme.prc.domain.Item;
 import openmsme.prc.domain.Readiness;
 import openmsme.prc.domain.Register;
+import openmsme.prc.domain.Retake;
 import openmsme.prc.domain.RuleProfile;
 import openmsme.prc.domain.RuleProfiles;
 import openmsme.prc.domain.Sitting;
@@ -161,7 +162,24 @@ final class Codec {
                 figure(m.get("passMark")), figure(m.get("floor")),
                 integer(m, "roundTo", RuleProfile.NO_ROUNDING), figure(m.get("rounding")),
                 bool(m, "confirmed"), str(m, "confirmedBy"), str(m, "confirmedOn"),
-                subjects, str(m, "notes"));
+                subjects, str(m, "notes"), retake(m.get("retake")));
+    }
+
+    /** A profile saved before the retake rule existed has no "retake" key: it reads as no rule. */
+    static Retake retake(Object raw) {
+        if (raw == null) {
+            return Retake.NONE;
+        }
+        Map<String, Object> m = asMap(raw);
+        return new Retake(figure(m.get("mark")), figure(m.get("maxSubjects")), str(m, "note"));
+    }
+
+    static Map<String, Object> retake(Retake r) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("mark", figure(r.mark()));
+        m.put("maxSubjects", figure(r.maxSubjects()));
+        m.put("note", r.note());
+        return m;
     }
 
     static Map<String, Object> profile(RuleProfile p) {
@@ -187,6 +205,7 @@ final class Codec {
         }
         m.put("subjects", subjects);
         m.put("notes", p.notes());
+        m.put("retake", retake(p.retake()));
         return m;
     }
 
@@ -224,7 +243,8 @@ final class Codec {
             Map<String, Object> s = asMap(o);
             ss.add(new Sitting(str(s, "id"), str(s, "candidateId"), str(s, "profileId"), str(s, "label"),
                     date(s, "takenOn"), instant(s, "recordedAt"), ratings(s.get("ratings")), str(s, "source"),
-                    Sitting.Actual.parse(str(s, "actual")), date(s, "actualOn"), str(s, "actualNote")));
+                    Sitting.Actual.parse(str(s, "actual")), date(s, "actualOn"), str(s, "actualNote"),
+                    bool(s, "retake")));
         }
         List<Attempt> as = new ArrayList<>();
         for (Object o : list(m, "attempts")) {
@@ -284,6 +304,7 @@ final class Codec {
             sm.put("actual", s.actual().name());
             sm.put("actualOn", s.actualOn() == null ? "" : s.actualOn().toString());
             sm.put("actualNote", s.actualNote());
+            sm.put("retake", s.retake());
             ss.add(sm);
         }
         m.put("sittings", ss);
@@ -364,6 +385,8 @@ final class Codec {
         m.put("comparedValue", v.comparedValue());
         m.put("averageMet", v.averageMet());
         m.put("belowFloor", new ArrayList<Object>(v.belowFloor()));
+        m.put("retake", v.retake());
+        m.put("band", v.band());
         List<Object> lines = new ArrayList<>();
         for (Verdict.Line l : v.lines()) {
             Map<String, Object> lm = new LinkedHashMap<>();
@@ -414,6 +437,7 @@ final class Codec {
         m.put("actualLabel", s.actual().label());
         m.put("actualOn", s.actualOn() == null ? "" : s.actualOn().toString());
         m.put("actualNote", s.actualNote());
+        m.put("retake", s.retake());
         m.put("verdict", verdict(v));
         return m;
     }

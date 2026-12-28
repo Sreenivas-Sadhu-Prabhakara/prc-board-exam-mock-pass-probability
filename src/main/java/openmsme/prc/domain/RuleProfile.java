@@ -32,12 +32,22 @@ public record RuleProfile(
         String confirmedBy,
         String confirmedOn,
         List<Subject> subjects,
-        String notes) {
+        String notes,
+        Retake retake) {
 
     /** {@code roundTo} value meaning "compare the unrounded average" — the strictest reading. */
     public static final int NO_ROUNDING = -1;
 
+    /** A profile with no retake rule — how every profile read before the rule existed. */
+    public RuleProfile(String id, String profession, String board, Figure passMark, Figure floor, int roundTo,
+                       Figure rounding, boolean confirmed, String confirmedBy, String confirmedOn,
+                       List<Subject> subjects, String notes) {
+        this(id, profession, board, passMark, floor, roundTo, rounding, confirmed, confirmedBy, confirmedOn,
+                subjects, notes, Retake.NONE);
+    }
+
     public RuleProfile {
+        retake = retake == null ? Retake.NONE : retake;
         id = id == null ? "" : id.trim().toLowerCase();
         if (!id.matches("[a-z0-9][a-z0-9_-]{0,47}")) {
             throw new IllegalArgumentException("profile id \"" + id
@@ -99,6 +109,18 @@ public record RuleProfile(
         if (floor.supplied() && outside(floor.value())) {
             out.add("the no-grade-below floor " + floor.text() + " is not between 0 and 100");
         }
+        if (retake.supplied() && outside(retake.mark().value())) {
+            out.add("the pass mark for a retaken subject " + retake.mark().text() + " is not between 0 and 100");
+        }
+        if (retake.maxSubjects().supplied()) {
+            BigDecimal max = retake.maxSubjects().value();
+            if (!retake.supplied()) {
+                out.add("a limit on retaken subjects needs a pass mark for a retaken subject");
+            } else if (max.signum() <= 0 || max.stripTrailingZeros().scale() > 0) {
+                out.add("the most subjects that may be retaken must be a whole number of at least 1, not "
+                        + retake.maxSubjects().text());
+            }
+        }
         if (subjects.isEmpty()) {
             out.add("no subjects have been entered");
         }
@@ -133,6 +155,12 @@ public record RuleProfile(
         }
         if (!rounding.sourced()) {
             out.add("rounding used when the average meets the pass mark");
+        }
+        if (retake.supplied() && !retake.mark().sourced()) {
+            out.add("pass mark for a retaken subject");
+        }
+        if (retake.maxSubjects().supplied() && !retake.maxSubjects().sourced()) {
+            out.add("most subjects that may be retaken");
         }
         for (Subject s : subjects) {
             if (s.weightPercent().supplied() && !s.weightPercent().sourced()) {
