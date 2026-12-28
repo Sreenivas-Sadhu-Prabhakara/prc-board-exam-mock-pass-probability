@@ -269,4 +269,24 @@ class ServerTest {
         String csv = call("GET", "/api/report.csv?candidate=" + cand, null).body();
         assertTrue(csv.lines().skip(1).allMatch(l -> l.endsWith(",retake")), csv);
     }
+
+    @Test
+    void aSaveThatChangesAFigureDropsTheConfirmationAndASaveNeverRaisesIt() throws Exception {
+        seedProfile();
+        // the editor sends the profile back; nothing changed, so the confirmation stands
+        assertEquals(200, call("PUT", "/api/profile?id=test", PROFILE).statusCode());
+        Map<String, Object> p = map(list(json(call("GET", "/api/state", null)).get("profiles")).get(0));
+        assertEquals(Boolean.TRUE, p.get("confirmed"), "an unchanged save keeps the confirmation");
+        assertEquals("Registrar", p.get("confirmedBy"));
+        // a changed pass mark, sent with the confirmed flag the editor still holds
+        String edited = PROFILE.replace("\"passMark\":{\"value\":75", "\"passMark\":{\"value\":70")
+                .replace("\"confirmed\":false", "\"confirmed\":true");
+        p = map(list(json(call("PUT", "/api/profile?id=test", edited)).get("profiles")).get(0));
+        assertEquals(Boolean.FALSE, p.get("confirmed"), "a changed figure must be checked again before release");
+        assertEquals("", p.get("confirmedBy"));
+        // and a save cannot confirm: only the confirm action does
+        p = map(list(json(call("PUT", "/api/profile?id=test", edited)).get("profiles")).get(0));
+        assertEquals(Boolean.FALSE, p.get("confirmed"));
+    }
 }
+

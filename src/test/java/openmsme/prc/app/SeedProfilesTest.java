@@ -136,4 +136,19 @@ class SeedProfilesTest {
         RuleProfile again = Codec.profiles(Json.parseObject(Json.write(Codec.profiles(Codec.profiles(old))))).get("nursing");
         assertEquals(p, again);
     }
+
+    @Test
+    void aFailedCriminologyRetakeIsNotCalledDeferredBeforeItSaysAllSubjectsMustBeRetaken() throws IOException {
+        RuleProfile c = seed().get("criminology");
+        RuleProfile withSubject = new RuleProfile(c.id(), c.profession(), c.board(), c.passMark(), c.floor(),
+                c.roundTo(), c.rounding(), false, "", "",
+                java.util.List.of(new openmsme.prc.domain.Subject("CDI", "Crime Detection and Investigation",
+                        new openmsme.prc.domain.Figure(new java.math.BigDecimal("100"), "test"), 0)),
+                c.notes(), c.retake());
+        Verdict v = Scorer.scoreRetake("criminology", withSubject, Map.of("CDI", new java.math.BigDecimal("79.99")));
+        assertEquals(Verdict.Outcome.FAIL, v.outcome());
+        String after = v.band().substring(v.band().indexOf("so the retake would not pass."));
+        assertFalse(after.startsWith("so the retake would not pass. The result is deferred"), v.band());
+        assertTrue(after.contains("scores below 80%, all board subjects must be retaken"), v.band());
+    }
 }

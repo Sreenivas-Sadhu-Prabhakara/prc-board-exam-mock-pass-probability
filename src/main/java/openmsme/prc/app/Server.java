@@ -33,6 +33,7 @@ import openmsme.prc.domain.RuleProfile;
 import openmsme.prc.domain.RuleProfiles;
 import openmsme.prc.domain.Scorer;
 import openmsme.prc.domain.Sitting;
+import openmsme.prc.domain.Subject;
 import openmsme.prc.domain.Verdict;
 
 /**
@@ -187,7 +188,7 @@ final class Server {
                     if (!p.id().equals(id.trim().toLowerCase())) {
                         throw new IllegalArgumentException("a rule profile's id cannot be changed");
                     }
-                    ps.put(p);
+                    ps.put(keepConfirmation(ps.get(id), p));
                 });
                 sendJson(ex, 200, state());
             }
@@ -389,6 +390,28 @@ final class Server {
 
     private Verdict score(Sitting s) {
         return Scorer.score(rules.read(ps -> ps.get(s.profileId())), s);
+    }
+
+    /**
+     * A save keeps the stored confirmation only when no rule figure changed, and never raises it: only
+     * the confirm action does that. Otherwise an edited mark would be released as if checked (trap 15).
+     */
+    static RuleProfile keepConfirmation(RuleProfile stored, RuleProfile p) {
+        boolean same = stored.passMark().equals(p.passMark()) && stored.floor().equals(p.floor())
+                && stored.roundTo() == p.roundTo() && stored.rounding().equals(p.rounding())
+                && stored.retake().equals(p.retake()) && weights(stored).equals(weights(p));
+        boolean on = stored.confirmed() && same;
+        return new RuleProfile(p.id(), p.profession(), p.board(), p.passMark(), p.floor(), p.roundTo(),
+                p.rounding(), on, on ? stored.confirmedBy() : "", on ? stored.confirmedOn() : "", p.subjects(),
+                p.notes(), p.retake());
+    }
+
+    private static List<String> weights(RuleProfile p) {
+        List<String> out = new ArrayList<>();
+        for (Subject s : p.subjects()) {
+            out.add(s.code() + "=" + s.weightPercent());
+        }
+        return out;
     }
 
     private static RuleProfiles loadShipped() {

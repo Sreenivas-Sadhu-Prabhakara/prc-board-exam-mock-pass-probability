@@ -340,12 +340,15 @@
   byId("pe-form").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var body = editorBody();
+    var wasConfirmed = editing !== null && !!(profileById(editing) || {}).confirmed;
     var req = editing === null ? api("POST", "/api/profile", body)
       : api("PUT", "/api/profile" + q({ id: editing }), body);
     req.then(function (s) {
       state = s;
       editing = body.id;
-      flash("Rule profile saved.", "ok");
+      flash(wasConfirmed && !(profileById(body.id) || {}).confirmed
+        ? "Rule profile saved. A figure changed, so it is no longer confirmed: verdicts under it are DRAFT until someone checks it again."
+        : "Rule profile saved.", "ok");
       drawProfiles(); drawBank(); fillProfileSelects();
       editProfile(body.id);
       if (cand) openCandidate(cand.id);
